@@ -51,10 +51,13 @@ export default async function handler(req) {
     );
   }
 
-  // 保留原 path + query，只换掉 scheme/host/port。
+    // 客户端打到 Vercel 的 path（/api/relay.js，或经 rewrite 来的 /vercel-relay）
+    // 只是函数的路由地址，后端 xhttp 只认 /vercel-relay，所以这里强制改写 path，
+    // query 保留。没有这一步，后端收到 /api/relay.js 会直接 404。
   const upstream = new URL(req.url);
   upstream.protocol = targetUrl.protocol;
   upstream.host = targetUrl.host;
+    upstream.pathname = '/vercel-relay';
 
   // 原样透传请求头；Host 由 fetch 按 upstream 自动重写。
   // 注意：不要把 Vercel 自身的内部头（如 x-vercel-*）原样透传给后端，
