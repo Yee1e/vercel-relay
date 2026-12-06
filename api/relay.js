@@ -51,13 +51,17 @@ export default async function handler(req) {
     );
   }
 
-    // 客户端打到 Vercel 的 path（/api/relay.js，或经 rewrite 来的 /vercel-relay）
-    // 只是函数的路由地址，后端 xhttp 只认 /vercel-relay，所以这里强制改写 path，
-    // query 保留。没有这一步，后端收到 /api/relay.js 会直接 404。
+  // 只换 path 的前缀，保留后面追加的段：
+  // xhttp 客户端会在 path 后面追加 session id 和序号（/api/relay.js/<session>/<seq>），
+  // 后端靠这些段识别会话；整段改成 '/vercel-relay' 会把 session 砍掉，后端直接 404。
+  // 所以只把开头的 /api/relay.js 换成 /vercel-relay，其余原样保留；
+  // 已经是 /vercel-relay 开头的（经 rewrite 来的）不动；query 也保留。
   const upstream = new URL(req.url);
   upstream.protocol = targetUrl.protocol;
   upstream.host = targetUrl.host;
-    upstream.pathname = '/vercel-relay';
+  if (upstream.pathname === '/api/relay.js' || upstream.pathname.startsWith('/api/relay.js/')) {
+    upstream.pathname = '/vercel-relay' + upstream.pathname.slice('/api/relay.js'.length);
+  }
 
   // 原样透传请求头；Host 由 fetch 按 upstream 自动重写。
   // 注意：不要把 Vercel 自身的内部头（如 x-vercel-*）原样透传给后端，
