@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/relay.js":{"runtime":"nodejs20.x","maxDuration":60}},"regions":["hkg1"]}
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/relay.js":{"maxDuration":60}},"regions":["hkg1"]}
